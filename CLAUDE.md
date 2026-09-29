@@ -38,7 +38,7 @@ Network plumbing (WiFi / lwIP / mbedTLS / httpc) was deliberately stripped — a
 Top-level build is driven by `build.sh` in the repo root:
 
 ```bash
-# <board_type> = pico | pico_w
+# <board_type> = pico_w
 # <build_type> = debug | release   (note: always compiled as MinSizeRel — see below)
 # <app_uuid_key> = UUID4 identifying this app, must match desc/app.json
 ./build.sh pico_w release 123e4567-e89b-12d3-a456-426614174000
