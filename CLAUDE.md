@@ -68,7 +68,21 @@ Build flow (orchestrated by `build.sh`):
 - `upload_s3.sh <file>` is a manual one-off uploader — gitignored and local-only (absent from a fresh clone); needs `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`.
 
 ### Tests
-There is no test suite. "Verification" is: build succeeds, UF2 boots on hardware, manual interaction over the serial debug console.
+There is no test suite. "Verification" is: build succeeds, the firmware runs in EmuMD, UF2 boots on hardware, manual interaction over the serial debug console.
+
+**EmuMD (test here first).** `emu/emumd` (submodule, EmuMD `6b1cde1`, never edited) builds the firmware's C code for the host and runs it in EmuMD's Hatari fork with an emulated Multi-device — see `emu/README.md`:
+
+```bash
+tools/dev/build_hatari_fork.sh                  # once: Hatari fork + EmuTOS into tools/dev/builds/emumd-cache/
+tools/dev/mdfw.sh build                         # build/md-gpu-demo.mdfw (mdfw.ini at the repo root)
+tools/dev/mdfw.sh run --headless --frames 600 --no-user-config --screenshot build/shot.png --log build/run.log
+tools/dev/emu_shot.py build/emu/3d 500 6 2      # press keys once the main loop runs (ST scancodes; 45 = X), save the last frame
+```
+
+- Always go through `tools/dev/mdfw.sh` (it points EmuMD at this project's own Hatari cache) and always pass `--headless`/`--frames` in automation; `-V` puts `DPRINTF` lines in the `--log` file (mdfw buffers stdout).
+- The emulated RP is infinitely fast: logic, drawing, input and the ST side are checked here, timings (DRAW/C2P, the 20 ms budget) only on hardware. The Thumb assembly workers are replaced by C (`emu/fb_workers.c`) — keep them in step when changing the `.S` files.
+- A device restart (`reset_device()`: X in the menu, SELECT) hangs the run; kill the process group.
+- Host pointers are 64-bit and the build fails on a truncating cast: keep addresses from linker-script symbols / the cartridge window in `uintptr_t`, and never send pointers through the core-1 FIFO (`fb_chunked.c` has an `#ifdef EMUMD` slot for that).
 
 ## Architecture
 

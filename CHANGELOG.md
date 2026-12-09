@@ -5,6 +5,7 @@
 Bug-fix release: selected framework fixes from `md-framebuffer-template` (from the run-up to its v1.1.0), without its new features or build/CI changes.
 
 - `X` in the demo menu returns to Booster without a power cycle: the SidecarT switches to Booster and the Atari cold-resets into it.
+- The firmware runs in Hatari through EmuMD for testing before flashing (`emu/README.md`).
 - Moving the mouse no longer exits the menu to GEM. The ST now turns the mouse and joysticks off reliably on a cold boot, and gives TOS its settings back on exit.
 - Resetting the ST after an exit to GEM starts the demo again instead of dropping straight back to GEM. The ST says hello at every boot and the RP starts a new session.
 - Key presses and releases are no longer lost. The keyboard is read from the ACIA's interrupt instead of a poll inside the blit.
