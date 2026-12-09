@@ -31,11 +31,7 @@ set(PICO_BOARD ${BOARD_TYPE})
 
 # Determine board type macros
 if("${BOARD_TYPE}" STREQUAL "pico_w")
-    add_compile_definitions(BOARD_TYPE_PICO_W=1 BOARD_TYPE_PICO=0 BOARD_TYPE_CUSTOM16MB=0)
-elseif("${BOARD_TYPE}" STREQUAL "pico")
-    add_compile_definitions(BOARD_TYPE_PICO_W=0 BOARD_TYPE_PICO=1 BOARD_TYPE_CUSTOM16MB=0)
-elseif("${BOARD_TYPE}" STREQUAL "sidecartos_16mb")
-    add_compile_definitions(BOARD_TYPE_PICO_W=0 BOARD_TYPE_PICO=1 BOARD_TYPE_CUSTOM16MB=0)
+    add_compile_definitions(BOARD_TYPE_PICO_W=1 BOARD_TYPE_PICO=0)
 else()
     message(FATAL_ERROR "Unknown BOARD_TYPE: ${BOARD_TYPE}")
 endif()
@@ -81,6 +77,26 @@ include(${PICO_EXTRAS_PATH}/external/pico_extras_import.cmake)
 # Set name of project (as PROJECT_NAME) and C/C   standards
 project(rp C CXX)
 set(CMAKE_C_STANDARD 11)
+
+# malloc must return NULL on failure instead of panicking.
+#
+# This MUST come before pico_sdk_init(): the check that panics lives in the
+# SDK's own malloc.c, and pico_sdk_init() adds the SDK as a subdirectory, which
+# inherits compile definitions as they stand at that moment. Defined further
+# down, it would compile our sources with it and leave the SDK's malloc.c
+# untouched, which looks right and does nothing.
+#
+# The SDK default (PICO_MALLOC_PANIC 1) turns a failed allocation into
+# panic("Out of memory"), which defeats code written to handle NULL. FatFs's
+# directory creation is the case that matters: it asks for a buffer as large
+# as a cluster (32 KB on a large FAT32 card) and halves the request until it
+# fits, which it can only do if malloc is allowed to say no. Every allocation
+# in this firmware checks its result.
+if (NOT DEFINED ENV{PICO_MALLOC_PANIC})
+    set(ENV{PICO_MALLOC_PANIC} "0")
+endif()
+add_compile_definitions(PICO_MALLOC_PANIC=$ENV{PICO_MALLOC_PANIC})
+
 # Creates a pico-sdk subdirectory in our project for the libraries
 pico_sdk_init()
 
@@ -121,6 +137,7 @@ target_sources(${PROJECT_NAME} PRIVATE
         romemul.c
         sdcard.c
         select.c
+        st_session.c
         settings/settings.c)
 
 # Create map/bin/hex/uf2 files
@@ -241,12 +258,29 @@ add_definitions(-DDISPLAY_ATARIST)
 # We don't modify the flash in Core 1
 add_definitions(-DPICO_FLASH_ASSUME_CORE0_SAFE=1)
 
+# PICO_HEAP_SIZE is the heap the link guarantees: a build whose static data
+# leaves less fails with "region RAM overflowed" instead of booting with a heap
+# too small for the settings store and FatFs. Measured on the device: the boot
+# grows the heap to 13.2 KB (newlib's malloc grows it in 4 KB steps), and with
+# 9 KB the first settings allocation failed and the app jumped to Booster.
+target_compile_definitions(${PROJECT_NAME} PRIVATE PICO_HEAP_SIZE=0x8000)
 
-# Remove unused data
-target_link_options(${PROJECT_NAME} PRIVATE
-   "-Wl,--gc-sections"
-   "-Wl,--strip-all"
-)
+# Core 0's stack takes all of SCRATCH_Y (4 KB) instead of the SDK's 2 KB, and
+# a guard at its bottom turns an overflow into a HardFault instead of a silent
+# walk through SCRATCH_X into core 1's stack. Core 1's stack follows
+# PICO_STACK_SIZE too: all of SCRATCH_X, with its own guard. The deepest static
+# path from main, the boot's SD error trace, is 1,576 bytes (2,192 while the
+# FATFS object sat in emul_start's frame), plus newlib's printf, which the
+# analysis cannot see; core 1's jobs use well under 200 bytes.
+target_compile_definitions(${PROJECT_NAME} PRIVATE
+    PICO_STACK_SIZE=0x1000
+    PICO_USE_STACK_GUARDS=1)
+
+
+# Remove unused data. The ELF keeps its symbol table: it never reaches the
+# .uf2 (byte-identical either way), and the SWD tools find the cartridge
+# window, the build ID and the counters by symbol.
+target_link_options(${PROJECT_NAME} PRIVATE "-Wl,--gc-sections")
 
 # Enable clang-tidy (you need to have clang-tidy installed on your system)
 find_program(CLANG_TIDY_EXE NAMES clang-tidy)

@@ -1,6 +1,10 @@
 #include "include/aconfig.h"
 
 // We don't have any variables because this is the placeholder app
+// Never remove an entry from this table, and add new ones only at the end. The
+// loader reads only as many stored entries as there are defaults, so one
+// default fewer silently drops the last setting a user saved. To retire a
+// setting, leave its entry here and stop reading it.
 static SettingsConfigEntry defaultEntries[] = {
     {ACONFIG_PARAM_FOLDER, SETTINGS_TYPE_STRING, "/test"},
     {ACONFIG_PARAM_MODE, SETTINGS_TYPE_INT, "255"},  // 255: Menu mode
@@ -83,7 +87,7 @@ int aconfig_init(const char *currentAppId) {
   //      next 2 bytes  => sector index
   //    Stop on zero-filled UUID or invalid data or out-of-bounds.
   uint8_t *ptr = lookupStart;
-  uint32_t flashAddress = 0;  // Will remain 0 if we don't find a match
+  uintptr_t flashAddress = 0;  // Will remain 0 if we don't find a match
 
   while ((size_t)(ptr - lookupStart) + ACONFIG_LOOKUP_ENTRY_SIZE <= lookupLen) {
     DPRINTF("Lookup entry at %X is %s\n", ptr, (const char *)ptr);
@@ -109,9 +113,9 @@ int aconfig_init(const char *currentAppId) {
 
       // Convert sector number to actual flash address
       flashAddress =
-          (uint32_t)&_config_flash_start + (sector * FLASH_SECTOR_SIZE);
+          (uintptr_t)&_config_flash_start + (sector * FLASH_SECTOR_SIZE);
       DPRINTF("Configuration flash address found sector:%u addr: 0x%X\n",
-              sector, flashAddress);
+              sector, (unsigned int)flashAddress);
       break;
     }
 

@@ -64,3 +64,9 @@ dist/
 docs/epics/
 __pycache__/
 *.pyc
+# EmuMD: the .mdfw build, the emulated card, local TOS images and the
+# per-project Hatari fork cache
+emu/sd/
+emu/tos/
+tools/dev/builds/
+tools/dev/logs/
