@@ -69,3 +69,4 @@ __pycache__/
 emu/sd/
 emu/tos/
 tools/dev/builds/
+tools/dev/logs/
