@@ -64,7 +64,7 @@
       }                                                                        \
       break;                                                                   \
     }                                                                         \
-    xip_ctrl_hw->stream_addr = (uint32_t)&(emulROM)[0];                       \
+    xip_ctrl_hw->stream_addr = (uint32_t)(uintptr_t)&(emulROM)[0];            \
     xip_ctrl_hw->stream_ctr = (emulROM_length) / 2;                           \
     dma_channel_config cfg = dma_channel_get_default_config(dma_chan);        \
     channel_config_set_transfer_data_size(&cfg, DMA_SIZE_32);                 \
