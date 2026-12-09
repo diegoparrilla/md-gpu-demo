@@ -100,6 +100,13 @@ apps. There are two ways back to it:
 Pressing `Esc` only exits the running demo back to GEM (the Atari
 desktop); it does **not** return to Booster.
 
+While the demo runs, SELECT also works:
+
+- **Short press:** restarts the SidecarT. Reset the Atari afterwards to
+  run the demo again.
+- **Hold for 10 seconds:** factory reset. The SidecarT's global settings
+  are erased, and Booster then clears every app's settings.
+
 ## License
 
 GPL v3.0. See [LICENSE](LICENSE).
