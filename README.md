@@ -73,6 +73,7 @@ From the menu:
 - `Return`: launch the selected demo
 - `1` / `2` / `3` / `4`: launch a demo directly
 - `D`: toggle the DRAW/C2P timing readout
+- `X`: return to Booster
 - `Esc`: exit back to GEM
 
 Inside a demo:
@@ -87,8 +88,10 @@ ship demo's vertical movement.
 
 [Booster](https://docs.sidecartridge.com/) is the SidecarT
 configurator app used to install, update, and switch microfirmware
-apps. There are two ways back to it:
+apps. There are three ways back to it:
 
+- **Press `X` in the demo menu.** The SidecarT switches to Booster and
+  the Atari cold-resets into it after a couple of seconds.
 - **Hold the cartridge SELECT button while powering on / resetting the
   Atari.** This is a hardware escape hatch: it jumps straight to Booster
   before this app's configuration or emulation runs, so you can always
@@ -98,7 +101,8 @@ apps. There are two ways back to it:
   different app.
 
 Pressing `Esc` only exits the running demo back to GEM (the Atari
-desktop); it does **not** return to Booster.
+desktop); it does **not** return to Booster. From GEM, reset the Atari
+to get back to the demo menu, then press `X`.
 
 While the demo runs, SELECT also works:
 

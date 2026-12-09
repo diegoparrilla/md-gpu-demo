@@ -121,7 +121,7 @@ static const demo_module_t *const s_menu[MENU_ITEM_COUNT] = {
 #define IKBD_SC_3   0x04u
 #define IKBD_SC_4   0x05u
 #define IKBD_SC_D   0x20u  /* hidden: toggle DRAW/C2P readout (menu + demos) */
-#define IKBD_SC_B   0x30u  /* B = return to Booster (menu only) */
+#define IKBD_SC_X   0x2Du  /* X = return to Booster (menu only) */
 #define IKBD_SC_RET 0x1Cu  /* Return = launch the highlighted item */
 #define IKBD_SC_UP  0x48u  /* move selection up */
 #define IKBD_SC_DOWN 0x50u /* move selection down */
@@ -283,7 +283,7 @@ static void __not_in_flash_func(render_menu)(void) {
   font_print("UP/DN  RET=start  ESC=exit");
   font_align(FONT_ALIGN_CENTER);
   font_move(FB_CHUNKED_W / 2, 150);
-  font_print("B=return to Booster");
+  font_print("X=return to Booster");
 
   /* Hidden DRAW/C2P readout (toggled with 'D'), previous frame's numbers
    * on a dark strip at the bottom. */
@@ -313,7 +313,7 @@ static void exit_to_gem(void) {
   s_state = DEMO_STATE_EXITING;
 }
 
-/* 'B': a last frame that says what happens -- the ST shows it while it
+/* 'X': a last frame that says what happens -- the ST shows it while it
  * waits for its cold reset -- then leave for Booster. */
 static void return_to_booster(void) {
   fb_fill_rect(0, 0, FB_CHUNKED_W, FB_CHUNKED_H, 15);
@@ -384,8 +384,8 @@ void demo_dispatcher_handle_key(const ikbd_key_event_t *k) {
         DPRINTF("dispatcher: ESC from menu -> exit to GEM\n");
         exit_to_gem();
         break;
-      case IKBD_SC_B:
-        DPRINTF("dispatcher: B from menu -> return to Booster\n");
+      case IKBD_SC_X:
+        DPRINTF("dispatcher: X from menu -> return to Booster\n");
         return_to_booster();
         break;
       case IKBD_SC_UP:
